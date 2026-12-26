@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+pkb_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
+case "${1:-}" in
+  search) exec "$pkb_root/tools/cli/pkb-search/run" mcp ;;
+  write)
+    if [[ -z "${PKB_API_URL:-}" ]]; then
+      export PKB_API_URL
+      PKB_API_URL="$(python3 "$pkb_root/tools/agents/start_api.py")"
+    fi
+    exec "$pkb_root/tools/mcp/personal-kb/run"
+    ;;
+  *) printf 'Usage: pkb-mcp {search|write}\n' >&2; exit 2 ;;
+esac

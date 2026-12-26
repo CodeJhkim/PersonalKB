@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
+qmd_binary="$project_root/third_party/qmd/node_modules/.bin/qmd"
+if [[ ! -x "$qmd_binary" ]]; then
+  printf '%s\n' 'Install QMD from the personalKB root with npm ci --prefix third_party/qmd.' >&2
+  exit 1
+fi
+
+pkb_search_state="${PKB_SEARCH_STATE:-$project_root/data/qmd}"
+mkdir -p -- "$pkb_search_state/config" "$pkb_search_state/cache"
+export QMD_CONFIG_DIR="$(cd -- "$pkb_search_state/config" && pwd)"
+export XDG_CACHE_HOME="$(cd -- "$pkb_search_state/cache" && pwd)"
+cd -- "$project_root"
+pkb_node="${PKB_NODE_BIN:-$(command -v node || true)}"
+if [[ -z "$pkb_node" ]] || ! "$pkb_node" -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'; then
+  pkb_node="$(find "${NVM_DIR:-$HOME/.nvm}/versions/node" -path '*/bin/node' -type f -executable 2>/dev/null | sort -V | tail -n 1 || true)"
+fi
+if [[ -z "$pkb_node" ]] || ! "$pkb_node" -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'; then
+  printf '%s\n' 'QMD needs Node.js 22 or newer. Set PKB_NODE_BIN to its executable.' >&2
+  exit 1
+fi
+exec "$pkb_node" "$qmd_binary" "$@"
