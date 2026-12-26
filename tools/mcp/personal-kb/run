@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
+export PYTHONPATH="$project_root/packages/kb-core${PYTHONPATH:+:$PYTHONPATH}"
+pkb_python="$project_root/.venv/bin/python"
+if [[ ! -x "$pkb_python" ]]; then
+  pkb_python=python3
+fi
+exec "$pkb_python" "$project_root/tools/mcp/personal-kb/server.py"

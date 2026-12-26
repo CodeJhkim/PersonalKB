@@ -1,0 +1,9 @@
+# Local upstream checkouts. Use git add -f for an intentional submodule.
+/third_party/*/upstream/
+/data/
+.env
+.env.local
+
+__pycache__/
+.venv/
+node_modules/

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+project_root="$(cd -- "$script_dir/../../.." && pwd)"
+export PKB_SEARCH_STATE="${PKB_SEARCH_STATE:-$project_root/data/qmd}"
+if [[ $# -ne 1 ]]; then
+  printf '%s\n' 'Usage: setup <Obsidian Vault root>' >&2
+  exit 2
+fi
+python3 "$script_dir/configure.py" "$1"
+exec "$script_dir/run" update
